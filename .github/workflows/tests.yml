@@ -40,9 +40,11 @@ jobs:
 
       - run: brew test-bot --only-setup
 
+      - run: brew trust --formula roktas/tap/toji roktas/tap/sumi
+
       - run: brew test-bot --only-tap-syntax
 
-      - run: brew test-bot --only-formulae --testing-formulae=roktas/tap/mainz,roktas/tap/sevgi
+      - run: brew test-bot --only-formulae --testing-formulae=roktas/tap/toji,roktas/tap/sumi
 
       - name: Upload bottles as artifact
         if: always() && github.event_name == 'pull_request'

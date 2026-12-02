@@ -10,19 +10,26 @@ Homebrew packages published by [Recai Oktaş](https://github.com/roktas).
 brew install roktas/tap/mainz
 ```
 
-## Sevgi
+## Toji
 
-[Sevgi](https://github.com/roktas/sevgi) is a Ruby toolkit for creating SVG programmatically.
+[Toji](https://github.com/roktas/toji) creates editable PDFs from SVG and provides tools for PDF composition and styling.
 
 ```sh
-brew tap roktas/tap
-brew install roktas/tap/sevgi
+brew install roktas/tap/toji
 ```
 
-The formula installs the Ruby API, `sevgi`, `igves`, and `igsev`, the native export stack, Mainz, and PDF tools.
-It also installs the agent skill and RuboCop plugin. `sevgi --skill` prints the skill's Homebrew path.
+## Sumi
 
-Inkscape remains an optional external backend and is not installed with Sevgi. On macOS, install it separately when
+[Sumi](https://github.com/roktas/sumi) is a Ruby toolkit for creating SVG programmatically.
+
+```sh
+brew install roktas/tap/toji roktas/tap/sumi
+```
+
+The formula installs the Ruby API, `sumi` and `imus`, the native export stack, Toji, and PDF tools.
+It also installs the agent skill and RuboCop plugin. `sumi --skill` prints the skill's Homebrew path.
+
+Inkscape remains an optional external backend and is not installed with Sumi. On macOS, install it separately when
 needed:
 
 ```sh
