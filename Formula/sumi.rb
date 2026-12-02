@@ -1,17 +1,13 @@
-class Sevgi < Formula
-  desc "Ruby toolkit for creating SVG"
-  homepage "https://github.com/roktas/sevgi"
-  url "https://github.com/roktas/sevgi/archive/refs/tags/v2.1.0.tar.gz"
-  sha256 "91e8363a8a47c2667cfdd0ed95b337c03dcbc8da46ac1a457e952f129ea8e774"
-  license "GPL-3.0-or-later"
-  head "https://github.com/roktas/sevgi.git", branch: "main"
+# frozen_string_literal: true
 
-  bottle do
-    root_url "https://github.com/roktas/homebrew-tap/releases/download/sevgi-2.1.0"
-    rebuild 1
-    sha256 cellar: :any, arm64_tahoe:  "dd9fd86369f65662dbc903ea60826d6b7ee0460c7c83c2b2eb2ce3937d7ac30f"
-    sha256 cellar: :any, x86_64_linux: "11ea691941c050438d79367bbf0c1957117df0494f8dd1a1e2a7b5d3cd071476"
-  end
+# Ruby toolkit and command-line tools for SVG.
+class Sumi < Formula
+  desc "Ruby toolkit for creating SVG"
+  homepage "https://github.com/roktas/sumi"
+  url "https://github.com/roktas/sumi/releases/download/v1.0.0/sumi-1.0.0.tar.gz"
+  sha256 "2cd722636b3eac2c6a243ced1be7534b8d54b7fd92fe4572a0b37a4c5761a7fa"
+  license "GPL-3.0-or-later"
+  head "https://github.com/roktas/sumi.git", branch: "main"
 
   depends_on "pkgconf" => :build
   depends_on "cairo"
@@ -26,7 +22,7 @@ class Sevgi < Formula
   depends_on "openssl@4"
   depends_on "pdfcpu"
   depends_on "poppler"
-  depends_on "roktas/tap/mainz"
+  depends_on "roktas/tap/toji"
   depends_on "ruby"
   depends_on "zlib-ng-compat"
 
@@ -103,8 +99,8 @@ class Sevgi < Formula
   end
 
   resource "json" do
-    url "https://rubygems.org/downloads/json-3.1.0.gem"
-    sha256 "3ce7ccf8fde58960177a3a756c31f292a4c1e1dedee884547096a5b0604e3bd8"
+    url "https://rubygems.org/downloads/json-3.2.0.gem"
+    sha256 "4a4e222a9ee6ffb296ab3171b6b39d85fec83afc4e7b57eee17edf68c74aec87"
   end
 
   resource "ast" do
@@ -163,13 +159,13 @@ class Sevgi < Formula
   end
 
   resource "rubocop-ast" do
-    url "https://rubygems.org/downloads/rubocop-ast-1.53.0.gem"
-    sha256 "027984d28485d6502ae4c72f9341080f54f538599f5dbb54f81875a4ddcad574"
+    url "https://rubygems.org/downloads/rubocop-ast-1.54.0.gem"
+    sha256 "11f7cadec54e593e905b1bb78f2b28bdd4b8e13b34cb82fe49c876e3dd5008c1"
   end
 
   resource "rubocop" do
-    url "https://rubygems.org/downloads/rubocop-1.92.3.gem"
-    sha256 "fd77feac46e8e91c3a534f868a1702c59f5bf8173515fd00a3c6ce1198672ff6"
+    url "https://rubygems.org/downloads/rubocop-1.93.0.gem"
+    sha256 "cb675628d17fe21dfab42f84848040ca2785c22ee4df41c888bfc404f3e74684"
   end
 
   resource "matrix" do
@@ -259,13 +255,13 @@ class Sevgi < Formula
       end
     end
 
-    (pkgshare/"skills").install buildpath/"appendix/agents/skills/sevgi"
+    (pkgshare/"skills").install buildpath/"appendix/agents/skills/sumi"
 
-    bin.install(*%w[igsev igves sevgi].map { libexec/"bin"/it })
+    bin.install(*%w[imus sumi].map { libexec/"bin"/it })
     environment = {
-      PATH:        "#{formula_opt_bin("ruby")}:$PATH",
-      GEM_HOME:    ENV["GEM_HOME"],
-      SEVGI_SKILL: (opt_share/"sevgi/skills/sevgi").to_s,
+      PATH:       "#{formula_opt_bin("ruby")}:#{formula_opt_bin("roktas/tap/toji")}:$PATH",
+      GEM_HOME:   libexec.to_s,
+      SUMI_SKILL: (opt_share/"sumi/skills/sumi").to_s,
     }
     bin.env_script_all_files libexec/"bin", environment
   end
@@ -273,24 +269,23 @@ class Sevgi < Formula
   test do
     ENV["GEM_HOME"] = libexec
 
-    mainz = formula_opt_bin("roktas/tap/mainz")/"mainz"
-    assert_equal version.to_s, shell_output("#{bin}/sevgi --version").strip
-    assert_equal version.to_s, shell_output("#{bin}/igves --version").strip
-    assert_equal version.to_s, shell_output("#{bin}/igsev --version").strip
-    assert_equal 1, JSON.parse(shell_output("#{mainz} --version"))["contract"]
+    toji = formula_opt_bin("roktas/tap/toji")/"toji"
+    assert_equal version.to_s, shell_output("#{bin}/sumi --version").strip
+    assert_equal version.to_s, shell_output("#{bin}/imus --version").strip
+    assert_equal 1, JSON.parse(shell_output("#{toji} --version"))["contract"]
     system formula_opt_bin("pdfcpu")/"pdfcpu", "version"
     assert_match "pdfunite", shell_output("#{formula_opt_bin("poppler")}/pdfunite -v 2>&1")
 
-    skill = shell_output("#{bin}/sevgi --skill").strip
-    assert_equal (opt_share/"sevgi/skills/sevgi").to_s, skill
+    skill = shell_output("#{bin}/sumi --skill").strip
+    assert_equal (opt_share/"sumi/skills/sumi").to_s, skill
     assert_path_exists Pathname(skill)/"SKILL.md"
-    rubocop = "#{libexec}/bin/rubocop --config /dev/null --plugin sevgi-appendix"
-    assert_match "Sevgi/Parentheses", shell_output("#{rubocop} --show-cops Sevgi/Parentheses")
+    rubocop = "#{libexec}/bin/rubocop --config /dev/null --plugin sumi-appendix"
+    assert_match "Sumi/Parentheses", shell_output("#{rubocop} --show-cops Sumi/Parentheses")
 
     pdf = testpath/"circle.pdf"
     png = testpath/"circle.png"
     prepared = testpath/"prepared.pdf"
-    (testpath/"circle.sevgi").write <<~RUBY
+    (testpath/"circle.sumi").write <<~RUBY
       drawing = SVG width: 10, height: 10 do
         circle cx: 5, cy: 5, r: 4, fill: "tomato"
       end
@@ -304,18 +299,18 @@ class Sevgi < Formula
       drawing.PDF #{prepared.to_s.dump}, fallback: false
     RUBY
 
-    log = shell_output("#{bin}/sevgi #{testpath}/circle.sevgi 2>&1")
+    log = shell_output("#{bin}/sumi #{testpath}/circle.sumi 2>&1")
     refute_match "already initialized constant", log
     [pdf, png].each do |output|
       assert_path_exists output
       assert_operator output.size, :>, 0
     end
-    report = JSON.parse(shell_output("#{mainz} describe #{prepared}"))
+    report = JSON.parse(shell_output("#{toji} describe #{prepared}"))
     assert_equal "Circle", report.fetch("pages").first.fetch("name")
 
     source = testpath/"circle.svg"
     source.write '<svg xmlns="http://www.w3.org/2000/svg"><circle r="4"/></svg>'
-    assert_match "circle r: 4", shell_output("#{bin}/igves #{source}")
-    assert_match '<circle r="4"/>', shell_output("#{bin}/igsev #{source}")
+    assert_match "circle r: 4", shell_output("#{bin}/imus #{source}")
+    assert_match '<circle r="4"/>', shell_output("#{bin}/imus --normalize #{source}")
   end
 end
