@@ -5,15 +5,9 @@ class Sumi < Formula
   desc "Ruby toolkit for creating SVG"
   homepage "https://github.com/roktas/sumi"
   url "https://github.com/roktas/sumi/releases/download/v1.0.0/sumi-1.0.0.tar.gz"
-  sha256 "2cd722636b3eac2c6a243ced1be7534b8d54b7fd92fe4572a0b37a4c5761a7fa"
+  sha256 "31ab088f34ee6513f9ec961bf12e67bb6ebb6773fea65379ac552f67881ea1b1"
   license "GPL-3.0-or-later"
   head "https://github.com/roktas/sumi.git", branch: "main"
-
-  bottle do
-    root_url "https://github.com/roktas/homebrew-tap/releases/download/sumi-1.0.0"
-    sha256 cellar: :any, arm64_tahoe:  "b64dceba5944c91b6231dc4731cc425a38373978210653ef2dc2c13d50a68e57"
-    sha256 cellar: :any, x86_64_linux: "5f8149844390a05fbd3a0652bc150941c736151b1e76c116eadc3c9dedcfbb87"
-  end
 
   depends_on "pkgconf" => :build
   depends_on "cairo"
