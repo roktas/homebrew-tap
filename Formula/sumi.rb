@@ -4,17 +4,10 @@
 class Sumi < Formula
   desc "Ruby toolkit for creating SVG"
   homepage "https://github.com/roktas/sumi"
-  url "https://github.com/roktas/sumi/releases/download/v1.0.0/sumi-1.0.0.tar.gz"
-  sha256 "31ab088f34ee6513f9ec961bf12e67bb6ebb6773fea65379ac552f67881ea1b1"
+  url "https://github.com/roktas/sumi/archive/refs/tags/v1.0.0.tar.gz"
+  sha256 "bb69c802513cfdd553c161e5062343553904a112c2c35564944435c9a0ed8290"
   license "GPL-3.0-or-later"
   head "https://github.com/roktas/sumi.git", branch: "main"
-
-  bottle do
-    root_url "https://github.com/roktas/homebrew-tap/releases/download/sumi-1.0.0"
-    rebuild 1
-    sha256 cellar: :any, arm64_tahoe:  "6bbc8acff6ad3f2a62eab3d33453194969d2d2d1b3015088897b456687fdd414"
-    sha256 cellar: :any, x86_64_linux: "577dde9843dbbe5244252a84f9b56bf3bce60cde3c6970c7d5f150570336071a"
-  end
 
   depends_on "pkgconf" => :build
   depends_on "cairo"
@@ -46,8 +39,8 @@ class Sumi < Formula
   end
 
   resource "public_suffix" do
-    url "https://rubygems.org/downloads/public_suffix-7.0.5.gem"
-    sha256 "1a8bb08f1bbea19228d3bed6e5ed908d1cb4f7c2726d18bd9cadf60bc676f623"
+    url "https://rubygems.org/downloads/public_suffix-7.1.0.gem"
+    sha256 "065ce917c650e71ed3b79f29f950cc64bcec8bf360baf664e0d850a8f3d79db9"
   end
 
   resource "addressable" do
@@ -136,8 +129,8 @@ class Sumi < Formula
   end
 
   resource "prism" do
-    url "https://rubygems.org/downloads/prism-1.9.0.gem"
-    sha256 "7b530c6a9f92c24300014919c9dcbc055bf4cdf51ec30aed099b06cd6674ef85"
+    url "https://rubygems.org/downloads/prism-2.1.0.gem"
+    sha256 "1c0a7c6dea0e93183390fb123f007564dbe663198e2f86ad87204151147601f3"
   end
 
   resource "rainbow" do
