@@ -4,18 +4,11 @@
 class Sumi < Formula
   desc "Ruby toolkit for creating SVG"
   homepage "https://github.com/roktas/sumi"
-  url "https://github.com/roktas/sumi/archive/384079c7f130061d6e7d86b0f82ea5f6350d3158.tar.gz"
+  url "https://github.com/roktas/sumi/archive/9c8c9463fc2d6933072609aafc4c970e87382cfe.tar.gz"
   version "1.0.0"
-  sha256 "f002100ec13049bbbe68fce88ddb0fd10b59a9235be86c6398aef6c19cde2c25"
+  sha256 "be5b0eb8f0c1e48c24c15efbb20fee1d9a21ea828d65a5bfa74fa6c3f16ac404"
   license "GPL-3.0-or-later"
   head "https://github.com/roktas/sumi.git", branch: "main"
-
-  bottle do
-    root_url "https://github.com/roktas/homebrew-tap/releases/download/sumi-1.0.0"
-    rebuild 3
-    sha256 cellar: :any, arm64_tahoe:  "717c1cb67b1053f8c66e7647634db6f20c594c30b30cf3fd84f30f6243c2d532"
-    sha256 cellar: :any, x86_64_linux: "0cdcfb06492d8134c331fb3778ead0a722c66cc107bbaefa678ed53ce836ec6d"
-  end
 
   depends_on "pkgconf" => :build
   depends_on "cairo"
@@ -29,7 +22,6 @@ class Sumi < Formula
   depends_on "libxslt"
   depends_on "openssl@4"
   depends_on "pdfcpu"
-  depends_on "poppler"
   depends_on "roktas/tap/toji"
   depends_on "ruby"
   depends_on "zlib-ng-compat"
@@ -282,7 +274,6 @@ class Sumi < Formula
     assert_equal version.to_s, shell_output("#{bin}/imus --version").strip
     assert_equal 1, JSON.parse(shell_output("#{toji} --version"))["contract"]
     system formula_opt_bin("pdfcpu")/"pdfcpu", "version"
-    assert_match "pdfunite", shell_output("#{formula_opt_bin("poppler")}/pdfunite -v 2>&1")
 
     skill = shell_output("#{bin}/sumi --skill").strip
     assert_equal (opt_share/"sumi/skills/sumi").to_s, skill
