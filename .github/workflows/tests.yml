@@ -30,6 +30,7 @@ jobs:
       pull-requests: read
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_AUTOREMOVE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
     steps:
       - name: Set up Homebrew
@@ -150,23 +151,21 @@ jobs:
             brew bottle --merge --write --no-commit --no-all-checks "$bottle_json"
             brew uninstall --formula --force --ignore-dependencies "$full_name"
 
+            runtime_deps="$(brew deps --formula "$full_name")"
             build_only=()
             while IFS= read -r dep; do
               [[ -n $dep ]] || continue
-              build_only+=("$dep")
+              if ! grep -Fxq -- "$dep" <<< "$runtime_deps" && brew list --formula "$dep" >/dev/null 2>&1; then
+                build_only+=("$dep")
+              fi
             done < <(
-              brew ruby -e '
-                f = Formulary.factory(ARGV[0])
-                runtime = f.recursive_dependencies { |_, dep| Dependency.prune if dep.build? || dep.optional? || dep.test? }
-                           .map { |d| d.name.split("/").last }.uniq
-                puts(f.deps.select(&:build?).map { |d| d.name.split("/").last }.uniq - runtime)
-              ' "$full_name"
+              brew ruby -e 'puts Formulary.factory(ARGV[0]).deps.select(&:build?).map { |d| d.name.split("/").last }.uniq' "$full_name"
             )
             if [[ ${#build_only[@]} -gt 0 ]]; then
               brew uninstall --formulae --force --ignore-dependencies "${build_only[@]}"
             fi
 
-            brew install --ignore-dependencies "$bottle_tar"
+            brew install "$bottle_tar"
             brew linkage --test "$full_name"
             brew linkage --cached "$full_name"
 
