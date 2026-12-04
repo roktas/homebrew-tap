@@ -9,6 +9,13 @@ class Toji < Formula
   sha256 "30a90b2a28350a29e144dab98aa36f0bf3a39e8c83f2a4a99aeeb85b6d029af5"
   license "GPL-3.0-only"
 
+  bottle do
+    root_url "https://github.com/roktas/homebrew-tap/releases/download/toji-1.0.0"
+    rebuild 1
+    sha256 cellar: :any, arm64_tahoe:  "065ce2563924318336630eeacfc2d741d8f837f05d3f612fe4fef95ec9228771"
+    sha256 cellar: :any, x86_64_linux: "94dfa0b45e988e20fcfa7648e3cb8e776f42db11199d70291d5da90ad6b850c6"
+  end
+
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
   depends_on "cairo"
