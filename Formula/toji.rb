@@ -4,17 +4,10 @@
 class Toji < Formula
   desc "Compose PDF pages and edit declared styles"
   homepage "https://github.com/roktas/toji"
-  url "https://github.com/roktas/toji/archive/a8cba69b930840f20c785eeb104cdc83980abda2.tar.gz"
+  url "https://github.com/roktas/toji/archive/0e3c6fbb0a2909084d0ccc4a6eaa22fbe8f192b3.tar.gz"
   version "1.0.0"
-  sha256 "30a90b2a28350a29e144dab98aa36f0bf3a39e8c83f2a4a99aeeb85b6d029af5"
+  sha256 "bb961fd786c17aa0829782c51ca8d82e9c07db1d9d58007803e6755108db96ab"
   license "GPL-3.0-only"
-
-  bottle do
-    root_url "https://github.com/roktas/homebrew-tap/releases/download/toji-1.0.0"
-    rebuild 1
-    sha256 cellar: :any, arm64_tahoe:  "065ce2563924318336630eeacfc2d741d8f837f05d3f612fe4fef95ec9228771"
-    sha256 cellar: :any, x86_64_linux: "94dfa0b45e988e20fcfa7648e3cb8e776f42db11199d70291d5da90ad6b850c6"
-  end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
