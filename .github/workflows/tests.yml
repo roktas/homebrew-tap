@@ -5,6 +5,12 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
+    inputs:
+      formula:
+        description: Optional formula name to build, bottle, and test (e.g. toji)
+        required: false
+        type: string
 
 jobs:
   test-bot:
@@ -22,6 +28,9 @@ jobs:
       checks: read
       contents: read
       pull-requests: read
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
     steps:
       - name: Set up Homebrew
         id: set-up-homebrew
@@ -36,15 +45,149 @@ jobs:
           key: ${{ matrix.os }}-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
           restore-keys: ${{ matrix.os }}-rubygems-
 
-      - run: brew test-bot --only-cleanup-before
+      - name: Prepare tap tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          tap="${GITHUB_REPOSITORY/\/homebrew-//}"
+          brew install-bundler-gems --add-groups=ast,audit,bottle,formula_test,livecheck,style
+          brew trust --tap "$tap"
 
-      - run: brew test-bot --only-setup
+      - name: Check tap syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          tap="${GITHUB_REPOSITORY/\/homebrew-//}"
+          brew style "$tap"
+          brew readall --aliases --os=all --arch=all "$tap"
+          brew audit --except=installed --tap="$tap"
 
-      - run: brew trust --formula roktas/tap/toji roktas/tap/sumi
+      - name: Build, bottle, and test changed formulae
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.formula != '')
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref || 'main' }}
+          INPUT_FORMULA: ${{ inputs.formula }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
 
-      - run: brew test-bot --only-tap-syntax
+          tap="${GITHUB_REPOSITORY/\/homebrew-//}"
+          tap_repo="$(brew --repository "$tap")"
 
-      - run: brew test-bot --only-formulae --verbose
+          changed=()
+          if [[ $EVENT_NAME = workflow_dispatch ]]; then
+            name="${INPUT_FORMULA##*/}"
+            name="${name%.rb}"
+            changed+=("$name")
+          else
+            git -C "$tap_repo" fetch --no-tags origin "$BASE_REF"
+            while IFS= read -r file; do
+              [[ -n $file ]] || continue
+              name="${file#Formula/}"
+              changed+=("${name%.rb}")
+            done < <(git -C "$tap_repo" diff --name-only --diff-filter=AM "origin/${BASE_REF}...HEAD" -- 'Formula/*.rb')
+          fi
+
+          if [[ ${#changed[@]} -eq 0 ]]; then
+            echo "No changed formulae to build."
+            exit 0
+          fi
+
+          ordered=()
+          while IFS= read -r name; do
+            [[ -n $name ]] || continue
+            ordered+=("$name")
+          done < <(
+            brew ruby -e '
+              tap = Tap.fetch(ARGV.shift)
+              formulae = ARGV.map { |n| Formulary.factory("#{tap}/#{n}") }
+              ordered = []
+              visit = lambda do |f|
+                return if ordered.include?(f.name)
+                f.deps.each do |d|
+                  dep = formulae.find { |x| x.name == d.name.split("/").last }
+                  visit.call(dep) if dep
+                end
+                ordered << f.name
+              end
+              formulae.each(&visit)
+              puts ordered
+            ' "$tap" "${changed[@]}"
+          )
+
+          for name in "${ordered[@]}"; do
+            full_name="${tap}/${name}"
+            echo "::group::Build ${full_name}"
+            brew install --only-dependencies --formula --build-bottle "$full_name"
+            brew install --verbose --formula --build-bottle "$full_name"
+            echo "::endgroup::"
+
+            echo "::group::Audit ${full_name}"
+            brew style --formula "$full_name"
+            if [[ $EVENT_NAME = pull_request ]]; then
+              brew audit --formula "$full_name" --online --git --skip-style
+            else
+              brew audit --formula "$full_name" --online --skip-style
+            fi
+            echo "::endgroup::"
+
+            echo "::group::Bottle and test ${full_name}"
+            pkg_version="$(brew ruby -e 'puts Formulary.factory(ARGV[0]).pkg_version' "$full_name")"
+            root_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${name}-${pkg_version}"
+            brew bottle --verbose --json --root-url="$root_url" "$full_name"
+
+            bottle_jsons=(./"${name}--${pkg_version}."*".bottle.json")
+            bottle_tars=(./"${name}--${pkg_version}."*".bottle"*".tar.gz")
+            if [[ ${#bottle_jsons[@]} -ne 1 || ${#bottle_tars[@]} -ne 1 ]]; then
+              echo "Expected one bottle tarball and JSON for ${full_name}, found ${#bottle_tars[@]} tar(s) and ${#bottle_jsons[@]} json(s)." >&2
+              exit 1
+            fi
+            bottle_json="${bottle_jsons[0]}"
+            bottle_tar="${bottle_tars[0]}"
+
+            brew bottle --merge --write --no-commit --no-all-checks "$bottle_json"
+            brew uninstall --formula --force --ignore-dependencies "$full_name"
+
+            build_only=()
+            while IFS= read -r dep; do
+              [[ -n $dep ]] || continue
+              build_only+=("$dep")
+            done < <(
+              brew ruby -e '
+                f = Formulary.factory(ARGV[0])
+                runtime = f.recursive_dependencies { |_, dep| Dependency.prune if dep.build? || dep.optional? || dep.test? }
+                           .map { |d| d.name.split("/").last }.uniq
+                puts(f.deps.select(&:build?).map { |d| d.name.split("/").last }.uniq - runtime)
+              ' "$full_name"
+            )
+            if [[ ${#build_only[@]} -gt 0 ]]; then
+              brew uninstall --formulae --force --ignore-dependencies "${build_only[@]}"
+            fi
+
+            brew install --ignore-dependencies "$bottle_tar"
+            brew linkage --test "$full_name"
+            brew linkage --cached "$full_name"
+
+            test_deps=()
+            while IFS= read -r dep; do
+              [[ -n $dep ]] || continue
+              test_deps+=("$dep")
+            done < <(
+              brew ruby -e '
+                f = Formulary.factory(ARGV[0])
+                puts f.deps.select(&:test?).map(&:name).uniq
+              ' "$full_name"
+            )
+            if [[ ${#test_deps[@]} -gt 0 ]]; then
+              brew install --formula --only-dependencies --include-test "$full_name"
+            fi
+
+            brew test --verbose "$full_name"
+            git -C "$tap_repo" checkout -- "Formula/${name}.rb"
+            echo "::endgroup::"
+          done
 
       - name: Upload bottles as artifact
         if: always() && github.event_name == 'pull_request'
@@ -52,3 +195,4 @@ jobs:
         with:
           name: bottles_${{ matrix.os }}
           path: '*.bottle.*'
+          if-no-files-found: ignore
