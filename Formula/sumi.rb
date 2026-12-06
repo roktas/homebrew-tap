@@ -4,18 +4,11 @@
 class Sumi < Formula
   desc "Ruby toolkit for creating SVG"
   homepage "https://github.com/roktas/sumi"
-  url "https://github.com/roktas/sumi/archive/9c8c9463fc2d6933072609aafc4c970e87382cfe.tar.gz"
+  url "https://github.com/roktas/sumi/archive/5ad6fb67cb2ecbb38ee96d48255ab65a1b2fb81b.tar.gz"
   version "1.0.0"
-  sha256 "be5b0eb8f0c1e48c24c15efbb20fee1d9a21ea828d65a5bfa74fa6c3f16ac404"
+  sha256 "622c7807d4596656f5028964a873661e81f6e6bd08580f90de3f64a608cb6688"
   license "GPL-3.0-or-later"
   head "https://github.com/roktas/sumi.git", branch: "main"
-
-  bottle do
-    root_url "https://github.com/roktas/homebrew-tap/releases/download/sumi-1.0.0"
-    rebuild 4
-    sha256 cellar: :any, arm64_tahoe:  "9629d0b041c92c5f0d7c924a1e2bfe2daa1d4ca33b0406a6992ad3f8531c5825"
-    sha256 cellar: :any, x86_64_linux: "f01efba079b26e995e254bd083d7fb1237fb321b2ba07608f8ab1dceb6eb7f42"
-  end
 
   depends_on "pkgconf" => :build
   depends_on "cairo"
@@ -55,9 +48,19 @@ class Sumi < Formula
     sha256 "5e13b9c001adf01dd65ad6e0d2a91d2bc07885c0ff2b83f48cbcd95e08d9de62"
   end
 
+  resource "base64" do
+    url "https://rubygems.org/downloads/base64-0.3.0.gem"
+    sha256 "27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b"
+  end
+
+  resource "ssrf_filter" do
+    url "https://rubygems.org/downloads/ssrf_filter-1.6.0.gem"
+    sha256 "78d15bc26d0385c931f46f12a9c1cbb90e6556bd96b95f25e5a5f786c8dcf999"
+  end
+
   resource "css_parser" do
-    url "https://rubygems.org/downloads/css_parser-1.22.0.gem"
-    sha256 "f274988a40c6178305530d60e7deb5162f7b5538b701b61b5488fc703e5b40c1"
+    url "https://rubygems.org/downloads/css_parser-3.5.0.gem"
+    sha256 "1620e747012db4f7f9e5d85b1724dd4eccf16d16a0e08d2f4c4eb3ba0585e4b0"
   end
 
   resource "mini_portile2" do
