@@ -10,6 +10,13 @@ class Sumi < Formula
   license "GPL-3.0-or-later"
   head "https://github.com/roktas/sumi.git", branch: "main"
 
+  bottle do
+    root_url "https://github.com/roktas/homebrew-tap/releases/download/sumi-1.0.0"
+    rebuild 6
+    sha256 cellar: :any, arm64_tahoe:  "083867074451e6257c19a650dead2b7ff62e0cab180fda46f657a4fb0007e99e"
+    sha256 cellar: :any, x86_64_linux: "401d4656ce2ca22db5b5da5dee9bf9423b8714275c3a87e310397275ae5e141c"
+  end
+
   depends_on "pkgconf" => :build
   depends_on "cairo"
   depends_on "freetype"
