@@ -4,18 +4,11 @@
 class Sumi < Formula
   desc "Ruby toolkit for creating SVG"
   homepage "https://github.com/roktas/sumi"
-  url "https://github.com/roktas/sumi/archive/5ad6fb67cb2ecbb38ee96d48255ab65a1b2fb81b.tar.gz"
+  url "https://github.com/roktas/sumi/archive/2697127cbd1d3575010bbc292e9e4782254f5645.tar.gz"
   version "1.0.0"
-  sha256 "622c7807d4596656f5028964a873661e81f6e6bd08580f90de3f64a608cb6688"
+  sha256 "c9e1b05100ea48b1fd9bca7dd92553608981734b3e4b18a08bd0ff742cf4bdac"
   license "GPL-3.0-or-later"
   head "https://github.com/roktas/sumi.git", branch: "main"
-
-  bottle do
-    root_url "https://github.com/roktas/homebrew-tap/releases/download/sumi-1.0.0"
-    rebuild 5
-    sha256 cellar: :any, arm64_tahoe:  "08787066d7dc50a060ebc652f66ecd04a235a267227fa755c34886014cbb6f35"
-    sha256 cellar: :any, x86_64_linux: "d90a4eb75c2c4074469bca953f7966239565c8ad15c25e4514a0d80996f0cdd2"
-  end
 
   depends_on "pkgconf" => :build
   depends_on "cairo"
@@ -295,6 +288,7 @@ class Sumi < Formula
     skill = shell_output("#{bin}/sumi --skill").strip
     assert_equal (opt_share/"sumi/skills/sumi").to_s, skill
     assert_path_exists Pathname(skill)/"SKILL.md"
+    assert_path_exists Pathname(skill)/"references/catalog.md"
     rubocop = "#{libexec}/bin/rubocop --config /dev/null --plugin sumi-appendix"
     assert_match "Sumi/Parentheses", shell_output("#{rubocop} --show-cops Sumi/Parentheses")
 
